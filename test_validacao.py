@@ -57,6 +57,22 @@ def test_sorteio_estratificado_sem_vazamento():
     print("OK test_sorteio_estratificado_sem_vazamento")
 
 
+def test_corpus_pequeno_completa_com_vistos_pela_ia():
+    segs = [("a1", 1), ("a2", 1), ("a3", 1), ("b1", 2), ("b2", 2)]
+    items = sample_items(segs, exclude=["a1", "a2", "b1", "b2"], per_class=3, seed=1)
+    por = {it.text: it.seen_by_ai for it in items}
+    assert por["a3"] is False, "o inédito entra primeiro"
+    assert len(items) == 5 and sum(por.values()) == 4, "completa com os vistos, marcados"
+    assert sample_items(segs, exclude=["a1", "a2", "b1", "b2"], per_class=3,
+                        fill_with_excluded=False)[0].text == "a3"
+    s = ValidationSession(names=[decide_name(1, "A", ""), decide_name(2, "B", "")], items=items)
+    for it in s.items:
+        it.human = it.chd_class
+    from validacao import method_text
+    assert "4 entre os apresentados" in method_text(s)
+    print("OK test_corpus_pequeno_completa_com_vistos_pela_ia")
+
+
 def test_sessao_ida_e_volta_json():
     s = ValidationSession(names=[decide_name(1, "A", "B")], descriptions={1: "desc"})
     s.items = sample_items([("x y", 1), ("z w", 1)], per_class=2)
@@ -160,6 +176,7 @@ if __name__ == "__main__":
     test_kappa_calculado_a_mao()
     test_decisoes_de_nome()
     test_sorteio_estratificado_sem_vazamento()
+    test_corpus_pequeno_completa_com_vistos_pela_ia()
     test_sessao_ida_e_volta_json()
     test_saidas_estruturadas_e_atribuicao_mock()
     test_validacao_completa_pela_linha_de_comando()

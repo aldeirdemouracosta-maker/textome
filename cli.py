@@ -9,6 +9,8 @@ Textome na linha de comando — roda sem clicar e em lote.
   python cli.py importar respostas.csv --texto resposta --variaveis sexo idade --saida corpus.txt
   python cli.py transcrever audios/ --variaveis participantes.csv --saida corpus.txt
   python cli.py validar resultados/ --ia
+  python cli.py verificar                         # diagnóstico do ambiente
+  python cli.py anonimizar entrevistas.txt --nomes nomes.txt --saida anon/
   python cli.py config-exemplo > pesquisa.yaml
 """
 
@@ -290,6 +292,38 @@ def cmd_validar(args: argparse.Namespace, ask: Callable[[str], str] = input,
     return 0
 
 
+def cmd_verificar(args: argparse.Namespace) -> int:
+    from verificacao import FALTA, format_report, run_all
+
+    checks = run_all(model=args.modelo, skip_ollama=args.sem_ollama)
+    print(format_report(checks))
+    return 1 if any(c.status == FALTA and c.essential for c in checks) else 0
+
+
+def cmd_anonimizar(args: argparse.Namespace) -> int:
+    from anonimizacao import Anonymizer, load_entries, write_mapping
+
+    entries = load_entries(args.nomes) if args.nomes else []
+    try:
+        anon = Anonymizer(entries, use_patterns=not args.sem_padroes, spacy_model=args.spacy)
+    except (ImportError, OSError) as e:
+        raise ImportError(f"spaCy indisponível ({e}). Instale: pip install spacy && "
+                          f"python -m spacy download {args.spacy}") from e
+    out_root = Path(args.saida)
+    out_root.mkdir(parents=True, exist_ok=True)
+    for path in find_inputs(args.entradas):
+        docs = anon.anonymize_documents(load_documents(path))
+        out = out_root / f"{path.stem}_anon.txt"
+        out.write_text(to_iramuteq([d.text for d in docs], [d.header for d in docs]), encoding="utf-8")
+        print(f"✔ {path} → {out}")
+    table = write_mapping(anon.report, out_root / "tabela_anonimizacao.csv")
+    for line in anon.report.summary_lines():
+        print(f"    · {line}")
+    print(f"\n⚠ {table} liga os marcadores aos nomes reais: guarde em local seguro e "
+          "NÃO compartilhe junto com o corpus.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="textome", description="Textome — CHD (Reinert) + tradução + interpretação com LLM local."
@@ -354,6 +388,18 @@ def build_parser() -> argparse.ArgumentParser:
     va.add_argument("--config")
     va.add_argument("--mock", action="store_true")
 
+    ve = sub.add_parser("verificar", help="diagnóstico: o que está instalado e o que falta")
+    ve.add_argument("--modelo", default="qwen2.5:7b", help="modelo Ollama a conferir")
+    ve.add_argument("--sem-ollama", action="store_true", help="não conferir o Ollama")
+
+    an = sub.add_parser("anonimizar", help="trocar nomes, contatos e documentos por marcadores")
+    an.add_argument("entradas", nargs="+", help="arquivos .txt ou pastas com .txt")
+    an.add_argument("--nomes", help="lista: um nome por linha; 'LOCAL;Nome'; variantes com '|'")
+    an.add_argument("--spacy", nargs="?", const="pt_core_news_lg",
+                    help="também detectar nomes com spaCy (modelo, padrão pt_core_news_lg)")
+    an.add_argument("--sem-padroes", action="store_true", help="não substituir e-mail/telefone/CPF/CEP/URL")
+    an.add_argument("--saida", default="anonimizados", help="pasta de saída (padrão: anonimizados)")
+
     sub.add_parser("config-exemplo", help="imprime um YAML de configuração comentado")
     return parser
 
@@ -370,6 +416,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             return cmd_limpar(args)
         if args.comando == "importar":
             return cmd_importar(args)
+        if args.comando == "verificar":
+            return cmd_verificar(args)
+        if args.comando == "anonimizar":
+            return cmd_anonimizar(args)
         if args.comando == "validar":
             return cmd_validar(args)
         if args.comando == "transcrever":

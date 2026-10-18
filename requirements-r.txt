@@ -1,3 +1,4 @@
 # Necessários só para a CHD (precisam de R com quanteda e rainette instalados)
-rpy2>=3.5  # versões recentes exigem R >= 4.5
+# rpy2 3.6+ exige R >= 4.5. Com R 4.3/4.4 (ex.: Ubuntu 24.04 padrão) use: pip install "rpy2<3.6"
+rpy2>=3.5
 pandas>=2

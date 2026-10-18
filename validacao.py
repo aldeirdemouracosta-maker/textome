@@ -84,6 +84,7 @@ class Item:
     chd_class: int
     human: Optional[int] = None
     ai: Optional[int] = None
+    seen_by_ai: bool = False   # segmento mostrado à IA ao nomear a classe (corpus pequeno)
 
 
 @dataclass
@@ -160,22 +161,35 @@ def sample_items(
     exclude: Sequence[str] = (),
     per_class: int = 5,
     seed: int = 42,
+    fill_with_excluded: bool = True,
 ) -> List[Item]:
-    """Sorteio estratificado por classe, excluindo os segmentos já mostrados à IA."""
+    """
+    Sorteio estratificado por classe, excluindo os segmentos já mostrados à IA.
+    Em corpus pequeno, se sobrarem menos de `per_class`, completa com os excluídos
+    (marcados como seen_by_ai) em vez de deixar a validação vazia.
+    """
     rng = random.Random(seed)
     excluded = set(exclude)
-    by_class: Dict[int, List[str]] = {}
+    fresh: Dict[int, List[str]] = {}
+    seen: Dict[int, List[str]] = {}
     for text, cid in segments:
-        if cid and cid > 0 and text not in excluded:
-            by_class.setdefault(cid, [])
-            if text not in by_class[cid]:
-                by_class[cid].append(text)
-    chosen: List[Tuple[str, int]] = []
-    for cid in sorted(by_class):
-        pool = by_class[cid]
-        chosen += [(t, cid) for t in rng.sample(pool, min(per_class, len(pool)))]
+        if not cid or cid <= 0:
+            continue
+        target = seen if text in excluded else fresh
+        bucket = target.setdefault(cid, [])
+        if text not in bucket:
+            bucket.append(text)
+    chosen: List[Tuple[str, int, bool]] = []
+    for cid in sorted(set(fresh) | set(seen)):
+        pool = fresh.get(cid, [])
+        picked = [(t, cid, False) for t in rng.sample(pool, min(per_class, len(pool)))]
+        missing = per_class - len(picked)
+        if fill_with_excluded and missing > 0:
+            extra = seen.get(cid, [])
+            picked += [(t, cid, True) for t in rng.sample(extra, min(missing, len(extra)))]
+        chosen += picked
     rng.shuffle(chosen)
-    return [Item(i + 1, t, cid) for i, (t, cid) in enumerate(chosen)]
+    return [Item(i + 1, t, cid, seen_by_ai=s) for i, (t, cid, s) in enumerate(chosen)]
 
 
 def assign_with_ai(session: ValidationSession, assign: Callable[[str, Dict[int, str]], Optional[int]]) -> None:
@@ -209,10 +223,14 @@ def method_text(session: ValidationSession) -> str:
         f"{acc['aceito']} aceitos ({100 * acc['aceito'] / total:.0f}%), {acc['editado']} editados e "
         f"{acc['rejeitado']} rejeitados."
     ]
+    n_seen = sum(it.seen_by_ai for it in session.items)
     if n_items:
+        distintos = ("distintos dos apresentados à IA" if not n_seen else
+                     f"{n_items - n_seen} distintos dos apresentados à IA e {n_seen} entre os apresentados, "
+                     "por falta de segmentos no corpus")
         parts.append(
             f"Para avaliar a interpretabilidade das classes, {n_items} segmentos de texto sorteados "
-            "(estratificados por classe e distintos dos apresentados à IA) foram atribuídos às cegas "
+            f"(estratificados por classe; {distintos}) foram atribuídos às cegas "
             "à classe cujo nome e descrição melhor os representava; a concordância com a "
             "classificação da CHD foi medida pelo kappa de Cohen (interpretação de Landis e Koch, 1977)."
         )

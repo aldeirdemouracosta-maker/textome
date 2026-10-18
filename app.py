@@ -657,6 +657,12 @@ def render_validation_panel(classes, interpretations) -> None:
         session.ai_model = interpreter.model_key
         with st.spinner("IA classificando…"):
             assign_with_ai(session, interpreter.atribuir_segmento)
+    n_seen = sum(it.seen_by_ai for it in session.items)
+    if not session.items:
+        st.info("Não há segmentos suficientes para o teste às cegas neste corpus.")
+    elif n_seen:
+        st.caption(f"⚠ Corpus pequeno: {n_seen} dos {len(session.items)} segmentos já tinham sido "
+                   "mostrados à IA ao nomear as classes. Isso fica registrado no texto do método.")
     answered = sum(it.human is not None for it in session.items)
     c2.caption(f"{answered}/{len(session.items)} segmentos atribuídos por você.")
 

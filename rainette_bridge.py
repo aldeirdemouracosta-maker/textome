@@ -221,9 +221,10 @@ class RainetteBridge:
         ro.globalenv["dendro_path"] = ro.StrVector([str(path)])
         try:
             ro.r(f"""
+            # abre o PNG antes de montar o gráfico: senão o R cria um Rplots.pdf avulso
+            png(dendro_path, width = 2400, height = 1500, res = 200)
             p <- rainette_plot(res, dtm, k = {int(self.k)}, n_terms = {int(n_terms)},
                                measure = "chi2", show_negative = FALSE)
-            png(dendro_path, width = 2400, height = 1500, res = 200)
             if (inherits(p, "ggplot")) print(p) else grid::grid.draw(p)
             invisible(dev.off())
             """)

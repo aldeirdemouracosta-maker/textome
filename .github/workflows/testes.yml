@@ -23,6 +23,8 @@ jobs:
           python test_analises.py
           python test_validacao.py
           python test_mcp_triangulacao.py
+          python test_anonimizacao_verificacao.py
+          python cli.py verificar --sem-ollama || true
       - name: Linha de comando (fumaça)
         run: python cli.py config-exemplo
 

@@ -177,6 +177,41 @@ def limpar_corpus(arquivo: str, termos_compostos: Optional[List[str]] = None) ->
     return {"arquivo": str(out.relative_to(data_dir())), "alteracoes": report.summary_lines()}
 
 
+@mcp.tool()
+def anonimizar_corpus(arquivo: str, nomes: Optional[List[str]] = None) -> Dict[str, Any]:
+    """
+    Troca nomes (lista do pesquisador; variantes com "|", categoria com "LOCAL;Nome"),
+    e-mails, telefones, CPF, CNPJ, CEP e URLs por marcadores estáveis (PESSOA_1…).
+    Grava <arquivo>_anon.txt e a tabela de correspondência <arquivo>_tabela_anonimizacao.csv.
+    Não devolve os nomes originais: a tabela fica só no computador do pesquisador.
+    """
+    import tempfile
+
+    from anonimizacao import Anonymizer, load_entries, write_mapping
+    from corpus import to_iramuteq
+    from pipeline import load_documents
+
+    src = safe_path(arquivo)
+    entries = []
+    if nomes:
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as fh:
+            fh.write("\n".join(nomes))
+        entries = load_entries(fh.name)
+        Path(fh.name).unlink()
+    anon = Anonymizer(entries)
+    docs = anon.anonymize_documents(load_documents(src))
+    out = src.with_name(f"{src.stem}_anon.txt")
+    out.write_text(to_iramuteq([d.text for d in docs], [d.header for d in docs]), encoding="utf-8")
+    table = write_mapping(anon.report, src.with_name(f"{src.stem}_tabela_anonimizacao.csv"))
+    return {
+        "arquivo": str(out.relative_to(data_dir())),
+        "tabela_local": str(table.relative_to(data_dir())),
+        "substituicoes": dict(anon.report.replacements),
+        "revisar_possiveis_nomes": [w for w, _ in anon.report.candidates.most_common(20)],
+        "avisos_cabecalho": anon.report.header_warnings,
+    }
+
+
 def main() -> None:
     """
     No transporte stdio, a saída padrão é o canal do protocolo. Tudo o que o pipeline

@@ -198,8 +198,8 @@ def test_protocolo_mcp_via_stdio():
         _run_with_topics(tmp / "resultados" / "c", tmp)
 
         tools, corpora, limpo, trad, fora, lido, segs = asyncio.run(_protocol_session(tmp))
-        assert tools == ["analisar_corpus", "ler_resultado", "limpar_corpus", "listar_corpora",
-                         "segmentos_da_classe", "traduzir_corpus"]
+        assert tools == ["analisar_corpus", "anonimizar_corpus", "ler_resultado", "limpar_corpus",
+                         "listar_corpora", "segmentos_da_classe", "traduzir_corpus"]
         assert "bruto.txt" in corpora and "en.txt" in corpora
         assert not limpo.isError
         assert (tmp / "bruto_limpo.txt").read_text(encoding="utf-8").startswith(

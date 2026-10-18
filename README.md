@@ -24,6 +24,8 @@ Interface moderna para **Classificação Hierárquica Descendante** (método Rei
 | `validacao.py` | Revisão de nomes, atribuição às cegas, kappa de Cohen |
 | `triangulacao.py` | BERTopic + ARI/NMI contra a CHD |
 | `mcp_server.py` | Servidor MCP |
+| `anonimizacao.py` | Anonimização (lista, padrões, spaCy) |
+| `verificacao.py` | Diagnóstico do ambiente |
 | `limpeza.py` | Limpeza IRaMuTeQ, validação de cabeçalhos, planilha → corpus |
 | `transcricao.py` | Áudio → texto com Whisper local (faster-whisper) |
 | `app_demo.py` | Demo só do módulo de interpretação |
@@ -80,7 +82,50 @@ Linha de comando dentro do Docker (coloque os arquivos na pasta `dados/`):
 docker compose run --rm textome python cli.py run dados/corpus.txt --saida dados/resultados
 ```
 
+## Antes de começar: diagnóstico
+
+```bash
+python cli.py verificar            # o que está instalado, o que falta e como resolver
+```
+
+Confere Python e pacotes, R + rpy2 + quanteda + rainette, o Ollama (servidor e modelo),
+Whisper, BERTopic, MCP, spaCy e espaço em disco. Termina com código 1 se faltar algo
+essencial para a CHD.
+
+> **Ubuntu 24.04 / R 4.3:** o `rpy2` mais recente exige R ≥ 4.5. Com R 4.3 ou 4.4, instale
+> `pip install "rpy2<3.6"` (o `verificar` avisa quando for o caso).
+
 ## Preparar o corpus
+
+### Anonimização (LGPD / comitê de ética)
+
+```bash
+python cli.py anonimizar entrevistas.txt --nomes nomes.txt --saida anon/
+python cli.py anonimizar entrevistas.txt --nomes nomes.txt --spacy   # + detecção automática
+```
+
+`nomes.txt` — um item por linha; variantes da mesma pessoa separadas por `|` recebem o
+**mesmo** marcador; categoria opcional antes de `;`:
+
+```
+Maria da Silva|Maria|Dona Maria
+João Pereira|João
+LOCAL;Vila Esperança
+INSTITUICAO;UBS Jardim das Flores
+```
+
+- Nomes da lista → `PESSOA_1`, `LOCAL_1`, `INSTITUICAO_1` (estáveis em todo o corpus).
+- E-mail, telefone, CPF, CNPJ, CEP e URL → `EMAIL_1`, `TELEFONE_1`… (anos como "2010-2020" ficam).
+- `--spacy`: reconhece nomes automaticamente (requer `pip install spacy` e
+  `python -m spacy download pt_core_news_lg`).
+- Lista **palavras com inicial maiúscula no meio da frase** que não foram trocadas — revise:
+  são possíveis nomes que escaparam. Avisa também quando uma variável do cabeçalho
+  parece conter um nome (`*suj_maria`).
+- `tabela_anonimizacao.csv` liga cada marcador ao original: **guarde em local seguro e não
+  compartilhe com o corpus**.
+- Os marcadores atravessam a limpeza IRaMuTeQ intactos. Faça a anonimização **antes**
+  de traduzir ou analisar.
+
 
 ### Limpeza automática (regras do IRaMuTeQ)
 
@@ -207,7 +252,7 @@ Claude Desktop (`claude_desktop_config.json`):
 ```
 
 Ferramentas: `listar_corpora`, `analisar_corpus`, `ler_resultado`, `segmentos_da_classe`,
-`traduzir_corpus`, `limpar_corpus`. **Segurança:** o servidor só lê e grava dentro de
+`traduzir_corpus`, `limpar_corpus`, `anonimizar_corpus`. **Segurança:** o servidor só lê e grava dentro de
 `TEXTOME_DADOS`. Os dados são processados localmente (R + Ollama); o Claude recebe apenas
 os resumos que as ferramentas devolvem — leve isso em conta em pesquisas com dados sensíveis.
 
@@ -266,6 +311,7 @@ python test_limpeza_transcricao.py
 python test_analises.py
 python test_validacao.py
 python test_mcp_triangulacao.py   # requer requirements-mcp.txt
+python test_anonimizacao_verificacao.py
 ```
 
 Os testes rodam automaticamente no GitHub Actions a cada envio.

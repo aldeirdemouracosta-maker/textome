@@ -84,7 +84,9 @@ with st.sidebar:
     compound_terms = [t.strip() for t in compound_raw.splitlines() if t.strip()]
 
     st.markdown("### LLM local (Ollama)")
-    model = st.text_input("Modelo Ollama", value="qwen2.5:7b")
+    from llm_interpreter import DEFAULT_MODEL
+
+    model = st.text_input("Modelo Ollama", value=DEFAULT_MODEL)
     use_llm = st.checkbox("Interpretar classes com LLM", value=True)
     use_mock = st.checkbox(
         "Modo mock (sem Ollama)",

@@ -137,7 +137,11 @@ def check_disk(path: str = ".") -> List[Check]:
                   "os modelos ocupam ~5 GB (Ollama) + ~1 GB (Whisper/BERTopic)")]
 
 
-def run_all(model: str = "qwen2.5:7b", skip_ollama: bool = False) -> List[Check]:
+def run_all(model: Optional[str] = None, skip_ollama: bool = False) -> List[Check]:
+    if model is None:
+        from llm_interpreter import DEFAULT_MODEL
+
+        model = DEFAULT_MODEL
     checks = check_python() + check_r()
     if not skip_ollama:
         checks += check_ollama(model)

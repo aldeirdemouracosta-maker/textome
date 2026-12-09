@@ -389,7 +389,7 @@ def build_parser() -> argparse.ArgumentParser:
     va.add_argument("--mock", action="store_true")
 
     ve = sub.add_parser("verificar", help="diagnóstico: o que está instalado e o que falta")
-    ve.add_argument("--modelo", default="qwen2.5:7b", help="modelo Ollama a conferir")
+    ve.add_argument("--modelo", help="modelo Ollama a conferir (padrão: TEXTOME_MODELO ou qwen2.5:7b)")
     ve.add_argument("--sem-ollama", action="store_true", help="não conferir o Ollama")
 
     an = sub.add_parser("anonimizar", help="trocar nomes, contatos e documentos por marcadores")

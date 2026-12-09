@@ -26,6 +26,7 @@ services:
       - ollama
     environment:
       OLLAMA_HOST: http://ollama:11434
+      TEXTOME_MODELO: ${TEXTOME_MODELO:-qwen2.5:7b}
     ports:
       - "8501:8501"
     volumes:

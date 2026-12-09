@@ -50,6 +50,15 @@ jobs:
           grep -q '^\*\*\*\* \*ent_ent01 \*sexo_f \*bairro_centro$' corpus_entrevistas.txt
           grep -qiE 'sa[uú]de|bairro|lotado|atendid' corpus_entrevistas.txt
 
+  windows:
+    # Os .bat de inicio rapido no cmd.exe real do Windows, com Docker simulado.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar Iniciar/Parar/Diagnostico Textome.bat
+        shell: powershell
+        run: .\windows\testes\testar_bat.ps1
+
   bertopic:
     # BERTopic real (embeddings multilíngues) no corpus de exemplo.
     runs-on: ubuntu-latest

@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from llm_interpreter import DEFAULT_HOST, make_client, strip_thinking
+from llm_interpreter import DEFAULT_HOST, DEFAULT_MODEL, make_client, strip_thinking
 
 LANGUAGE_NAMES: Dict[str, str] = {
     "pt": "português",
@@ -121,7 +121,7 @@ class TranslationResult:
 class CorpusTranslator:
     def __init__(
         self,
-        model: str = "qwen2.5:7b",
+        model: str = DEFAULT_MODEL,
         host: str = DEFAULT_HOST,
         db_path: str | Path = ".cache/interpretations.db",
         use_cache: bool = True,

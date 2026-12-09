@@ -18,7 +18,7 @@ import yaml
 
 from corpus import Document, decode_bytes, parse_corpus, to_iramuteq
 from limpeza import CleaningReport, clean_documents
-from llm_interpreter import DEFAULT_HOST, ClassInterpreter
+from llm_interpreter import DEFAULT_HOST, DEFAULT_MODEL, ClassInterpreter
 from translator import LANGUAGE_NAMES, CorpusTranslator, language_summary
 
 
@@ -48,7 +48,7 @@ class Config:
     source_lang: str = "auto"
     # LLM
     use_llm: bool = True
-    model: str = "qwen2.5:7b"
+    model: str = DEFAULT_MODEL
     host: str = DEFAULT_HOST
     temperature: float = 0.3
     deep: bool = False
@@ -464,8 +464,10 @@ def write_outputs(result: PipelineResult, out_dir: str | Path) -> List[Path]:
         from relatorio_docx import build_docx
 
         written.append(build_docx(result, out / "relatorio.docx"))
-    except ImportError:
-        result.warnings.append("relatorio.docx não gerado: instale python-docx")
+    except ImportError as e:  # nomeia o módulo que falta de fato (docx, scipy…)
+        result.warnings.append(
+            f"relatorio.docx não gerado: falta o módulo '{e.name}' "
+            "(pip install -r requirements.txt)")
 
     # Corpus exatamente como foi analisado (traduzido e limpo), pronto para o IRaMuTeQ.
     write(

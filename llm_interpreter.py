@@ -25,6 +25,9 @@ except ImportError:
 # Endereço do Ollama: variável OLLAMA_HOST (ex.: no Docker) ou localhost.
 DEFAULT_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 
+# Modelo padrão: variável TEXTOME_MODELO (ex.: qwen2.5:3b em PCs com pouca memória).
+DEFAULT_MODEL = os.environ.get("TEXTOME_MODELO", "qwen2.5:7b")
+
 # Esquemas de saída estruturada (Ollama >= 0.5 aceita JSON Schema em `format`).
 NAME_SCHEMA: Dict[str, Any] = {
     "type": "object",

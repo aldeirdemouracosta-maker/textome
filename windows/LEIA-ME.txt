@@ -1,0 +1,30 @@
+TEXTOME NO WINDOWS - INICIO RAPIDO
+==================================
+
+1. Instale o Docker Desktop (uma vez):
+   https://www.docker.com/products/docker-desktop/
+   Durante a instalacao, deixe marcada a opcao "Use WSL 2". Reinicie o computador.
+
+2. Baixe o Textome:
+   No GitHub, botao verde "Code" > "Download ZIP". Descompacte numa pasta,
+   por exemplo: Documentos\textome
+
+3. Abra a pasta "windows" e clique duas vezes em:  Iniciar Textome.bat
+   - Na PRIMEIRA vez ele prepara tudo e baixa o modelo de IA (10 a 30 minutos,
+     conforme a internet). Depois, abre em segundos.
+   - O navegador abre sozinho em http://localhost:8501
+
+4. Para desligar:  Parar Textome.bat
+   Se algo der errado:  Diagnostico Textome.bat  (envie o arquivo diagnostico.txt)
+
+Seus arquivos: coloque na pasta "dados" (dentro da pasta do Textome).
+
+PC com 8 GB de RAM ou menos: abra "Iniciar Textome.bat" no Bloco de Notas e troque
+    set "TEXTOME_MODELO=qwen2.5:7b"
+por
+    set "TEXTOME_MODELO=qwen2.5:3b"
+(mais leve e mais rapido; as interpretacoes ficam um pouco mais simples).
+
+Aviso do Windows "O Windows protegeu o computador": clique em "Mais informacoes"
+e depois em "Executar assim mesmo". O aviso aparece para qualquer .bat baixado
+da internet.

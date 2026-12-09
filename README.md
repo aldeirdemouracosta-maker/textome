@@ -66,6 +66,18 @@ pip install -r requirements-r.txt
 pip install -r requirements-audio.txt
 ```
 
+## Windows: dois cliques
+
+1. Instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) (com WSL 2) e reinicie.
+2. Baixe o Textome (botão **Code → Download ZIP**) e descompacte.
+3. Na pasta `windows`, clique duas vezes em **`Iniciar Textome.bat`**: ele liga o Docker se
+   preciso, sobe o app, baixa o modelo de IA na primeira vez e abre o navegador em
+   http://localhost:8501.
+4. Para desligar: **`Parar Textome.bat`**. Problemas: **`Diagnostico Textome.bat`**.
+
+PC com 8 GB de RAM ou menos: no `Iniciar Textome.bat`, troque `qwen2.5:7b` por `qwen2.5:3b`.
+Detalhes em `windows/LEIA-ME.txt`.
+
 ## Executar com Docker (recomendado)
 
 Tudo pronto — R, rainette, Python e Ollama — sem instalar nada além do Docker:

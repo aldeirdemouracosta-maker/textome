@@ -51,7 +51,7 @@ function Cenario($nome, $bat, $esperado, $vars, [string[]]$deveConter, [string[]
     foreach ($exe in "where.exe","timeout.exe","findstr.exe") { Copy-Item "$env:SystemRoot\System32\$exe" $isolado }
     $env:PATH = $isolado
   } else { $env:PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot" }
-  $saida = & cmd.exe /d /c "call `"$raiz\windows\$bat`" < NUL" 2>&1 | Out-String
+  $saida = & "$env:SystemRoot\System32\cmd.exe" /d /c "call `"$raiz\windows\$bat`" < NUL" 2>&1 | Out-String
   $codigo = $LASTEXITCODE
   $env:PATH = $pathAntigo
   $chamadas = if (Test-Path "$estado\calls.log") { Get-Content "$estado\calls.log" -Raw } else { "" }

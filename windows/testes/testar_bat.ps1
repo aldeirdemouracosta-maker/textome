@@ -44,7 +44,13 @@ function Cenario($nome, $bat, $esperado, $vars, [string[]]$deveConter, [string[]
   foreach ($k in $vars.Keys) { Set-Item "env:$k" $vars[$k] }
   if ($vars.ContainsKey("MODELO_JA_BAIXADO")) { New-Item (Join-Path $estado "model_pulled") | Out-Null }
   $pathAntigo = $env:PATH
-  $env:PATH = if ($semDocker) { "$env:SystemRoot\System32;$env:SystemRoot" } else { "$bin;$env:SystemRoot\System32;$env:SystemRoot" }
+  if ($semDocker) {
+    # O runner tem um docker.exe real em System32: isola so os comandos que o .bat usa.
+    $isolado = Join-Path $estado "sistema"
+    New-Item -ItemType Directory $isolado | Out-Null
+    foreach ($exe in "where.exe","timeout.exe","findstr.exe") { Copy-Item "$env:SystemRoot\System32\$exe" $isolado }
+    $env:PATH = $isolado
+  } else { $env:PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot" }
   $saida = & cmd.exe /d /c "call `"$raiz\windows\$bat`" < NUL" 2>&1 | Out-String
   $codigo = $LASTEXITCODE
   $env:PATH = $pathAntigo

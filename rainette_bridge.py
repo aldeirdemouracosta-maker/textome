@@ -188,6 +188,14 @@ class RainetteBridge:
                     selected.append(text)
         return selected
 
+    def versions(self) -> Dict[str, str]:
+        """Versões do R e dos pacotes usados: entram no texto do método (reprodutibilidade)."""
+        ro.r('''textome_vers <- c(R = paste(R.version$major, R.version$minor, sep = "."),
+                              rainette = as.character(packageVersion("rainette")),
+                              quanteda = as.character(packageVersion("quanteda")))''')
+        v = ro.r["textome_vers"]
+        return {str(k): str(x) for k, x in zip(v.names, v)}
+
     def get_segments(self) -> List[Tuple[str, int]]:
         """Todos os segmentos de texto com a classe da CHD (0 = não classificado)."""
         texts = [str(t).strip() for t in ro.r["segment_texts"]]

@@ -103,6 +103,7 @@ class PipelineResult:
     matrix: Any = None                     # analises.CorpusMatrix
     all_segments: List[Any] = field(default_factory=list)  # (texto, classe) de todos os segmentos
     triangulation: Any = None              # triangulacao.Triangulation
+    software: Dict[str, str] = field(default_factory=dict)  # versões do R e dos pacotes
     dendrogram_png: Optional[bytes] = None
     analysis: Any = None                   # analises.AnalysisOutput (preenchido em write_outputs)
 
@@ -191,6 +192,11 @@ def run_pipeline(
         **({"extra_stopwords": config.extra_stopwords} if config.extra_stopwords else {}),
     )
     result.sizes = bridge.get_group_sizes()
+    if hasattr(bridge, "versions"):
+        try:
+            result.software = dict(bridge.versions())
+        except Exception:
+            pass
     if hasattr(bridge, "get_segments"):
         try:
             result.all_segments = list(bridge.get_segments())
@@ -317,7 +323,9 @@ def method_items(result: PipelineResult) -> List[str]:
             f"(temperatura {cfg.temperature}) e revisados pelo pesquisador."
             + (" **Atenção: modo simulado (mock).**" if cfg.mock else "")
         )
-    items.append(f"Software: Textome, Python {platform.python_version()}.")
+    sw = result.software
+    extra = "".join(f", {nome} {sw[nome]}" for nome in ("R", "rainette", "quanteda") if sw.get(nome))
+    items.append(f"Software: Textome, Python {platform.python_version()}{extra}.")
     return items
 
 

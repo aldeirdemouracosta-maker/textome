@@ -37,6 +37,8 @@ assert any("Dendrograma" in a for a in abas), "dendrograma real do rainette"
 assert any("Análise fatorial" in a for a in abas), "AFC"
 metodo = [c.value for c in at.code if "rainette" in c.value]
 assert metodo, "texto para o método"
+import re as _re
+assert _re.search(r"R \d+\.\d+\.\d+, rainette \d", metodo[0]), "versões do R e do rainette no método"
 print("método:", metodo[0][:160], "…")
 v = at.session_state["validation"]
 assert v.items, "segmentos para a validação às cegas"

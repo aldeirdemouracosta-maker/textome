@@ -348,6 +348,11 @@ def build_analysis_bundle(bridge, docs, final_docs, cleaning_report, classes, si
         finished_at=__import__("datetime").datetime.now().isoformat(timespec="seconds"),
     )
     result.matrix = bridge.get_matrix()
+    if hasattr(bridge, "versions"):
+        try:
+            result.software = dict(bridge.versions())
+        except Exception:
+            pass
     result.all_segments = st.session_state.get("all_segments") or []
     if run_topics and result.all_segments:
         import triangulacao

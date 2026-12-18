@@ -219,6 +219,15 @@ Regras:
                 )
         return TranslationResult(text, translation, lang, translated=True)
 
+    def clear_cache(self) -> int:
+        """Apaga todas as traduções guardadas; devolve quantas eram."""
+        if not self.use_cache:
+            return 0
+        with self._connect() as conn:
+            n = conn.execute("SELECT COUNT(*) FROM translations").fetchone()[0]
+            conn.execute("DELETE FROM translations")
+        return int(n)
+
     def translate_corpus(
         self,
         texts: List[str],

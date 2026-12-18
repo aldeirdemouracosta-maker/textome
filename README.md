@@ -324,6 +324,7 @@ python test_analises.py
 python test_validacao.py
 python test_mcp_triangulacao.py   # requer requirements-mcp.txt
 python test_anonimizacao_verificacao.py
+python test_app.py                 # todos os botões e funções do app
 ```
 
 Os testes rodam automaticamente no GitHub Actions a cada envio.

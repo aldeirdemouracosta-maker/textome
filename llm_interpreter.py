@@ -758,6 +758,7 @@ def render_class_card(
     nome: str = "",
     descricao: str = "",
     resumo: str = "",
+    interpretacao: str = "",
 ) -> None:
     """Renderiza um card de classe no Streamlit (se disponível)."""
     try:
@@ -771,6 +772,9 @@ def render_class_card(
     if resumo:
         st.markdown("**Resumo**")
         st.write(resumo)
+    if interpretacao:
+        st.markdown("**Interpretação aprofundada**")
+        st.write(interpretacao)
 
     form_labels = []
     for f in forms:

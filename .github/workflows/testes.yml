@@ -24,6 +24,7 @@ jobs:
           python test_validacao.py
           python test_mcp_triangulacao.py
           python test_anonimizacao_verificacao.py
+          python test_app.py
           python cli.py verificar --sem-ollama || true
       - name: Linha de comando (fumaça)
         run: python cli.py config-exemplo
@@ -92,6 +93,8 @@ jobs:
           test -s saida/relatorio.docx
           python3 -c "import json; d = json.load(open('saida/classes.json')); formas = {f['forma'] for c in d['classes'] for f in c['formas']}; assert not formas & {'é', 'pra', 'né'}, formas & {'é', 'pra', 'né'}; print('palavras vazias removidas: ok')"
           python3 -c "import json; d = json.load(open('saida/classes.json')); n = len(d['todos_segmentos']); print('segmentos exportados do R:', n); assert n > 0 and all(s['classe'] >= 0 for s in d['todos_segmentos'])"
+      - name: App Streamlit de ponta a ponta com R real
+        run: docker run --rm textome python exemplos/teste_app_r_real.py
       - name: Análise completa pelo protocolo MCP (servidor stdio + R real)
         run: |
           docker run --rm textome python exemplos/cliente_mcp.py exemplos/corpus_demo.txt --mock --k 4

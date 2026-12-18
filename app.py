@@ -672,9 +672,9 @@ def render_validation_panel(classes, interpretations) -> None:
     st.divider()
     st.subheader("✅ Validação das classes")
     st.caption(
-        "1) Revise os nomes sugeridos pela IA. 2) Atribua às cegas segmentos sorteados "
-        "(não mostrados à IA) à classe que melhor os descreve. O app mede a concordância "
-        "com a CHD (kappa de Cohen) — um registro de rigor para o método do trabalho."
+        "Primeiro, revise os nomes sugeridos pela IA. Depois, atribua às cegas os segmentos "
+        "sorteados (não mostrados à IA) à classe que melhor os descreve. O app mede a "
+        "concordância com a CHD (κ de Cohen), um registro de rigor para o método do trabalho."
     )
     per_class = st.number_input(
         "Segmentos sorteados por classe", min_value=3, max_value=30, value=10, step=1,

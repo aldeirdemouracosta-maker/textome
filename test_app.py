@@ -198,6 +198,7 @@ def test_analise_completa_e_metodo():
         assert any(titulo in a for a in abas), (titulo, abas)
     metodo = [c.value for c in at.code if "Classificação Hierárquica Descendente" in c.value]
     assert metodo and "semente 7" in metodo[0] and "k = 4" in metodo[0]
+    assert "de 0 documento" not in metodo[0], "não citar tradução de zero documentos"
     assert any("Camargo, B. V., & Justo" in m for m in textos(at, "markdown")), "referências"
     assert len(at.metric) >= 5
     print("OK análise completa: k, semente e palavras ignoradas passados; figuras, Word e texto de método")

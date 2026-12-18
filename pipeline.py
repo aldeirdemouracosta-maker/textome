@@ -277,10 +277,13 @@ def method_items(result: PipelineResult) -> List[str]:
             f"{LANGUAGE_NAMES.get(k, k)} ({v})"
             for k, v in language_summary(result.translations).items()
         )
-        items.append(
-            f"Tradução automática para o português de {n} documento(s) com o modelo "
-            f"local `{cfg.model}` (temperatura 0). Idiomas de origem: {idiomas}."
-        )
+        if n:
+            items.append(
+                f"Tradução automática para o português de {n} documento(s) com o modelo "
+                f"local `{cfg.model}` (temperatura 0). Idiomas de origem: {idiomas}."
+            )
+        else:
+            items.append("Todos os documentos já estavam em português; nenhum foi traduzido.")
     if cfg.clean and result.cleaning is not None:
         detalhes = ", ".join(f"{r} ({n})" for r, n in result.cleaning.changes.most_common())
         items.append(

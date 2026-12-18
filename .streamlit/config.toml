@@ -1,0 +1,3 @@
+# Dados de pesquisa ficam no computador: sem estatísticas de uso do Streamlit.
+[browser]
+gatherUsageStats = false

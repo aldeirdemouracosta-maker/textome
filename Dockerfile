@@ -19,7 +19,8 @@ ENV VIRTUAL_ENV=/opt/venv \
     PYTHONUNBUFFERED=1 \
     R_HOME=/usr/local/lib/R \
     LD_LIBRARY_PATH=/usr/local/lib/R/lib \
-    OLLAMA_HOST=http://ollama:11434
+    OLLAMA_HOST=http://ollama:11434 \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 RUN python3 -m venv $VIRTUAL_ENV
 
 WORKDIR /app
